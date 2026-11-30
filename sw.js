@@ -1,10 +1,10 @@
 // Buku Kas Harian — service worker. Naikkan VERSION setiap kali file aplikasi berubah.
-const VERSION = "bukukas-v1";
+const VERSION = "bukukas-v2";
 const SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./fonts/archivo.woff2",
+  "./fonts/jakarta.woff2",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/maskable-512.png",

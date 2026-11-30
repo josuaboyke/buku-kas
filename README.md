@@ -13,4 +13,4 @@ Data hanya ada di perangkat tempat aplikasi dipakai. Gunakan **Simpan cadangan**
 ## Memperbarui aplikasi
 Setelah mengubah file, naikkan `VERSION` di `sw.js` (mis. `bukukas-v2`). Pengguna akan melihat tombol **Perbarui sekarang**.
 
-Huruf: Archivo (SIL Open Font License, lihat `fonts/OFL.txt`).
+Huruf: Plus Jakarta Sans (SIL Open Font License, `fonts/OFL.txt`). Ikon: Lucide (ISC, `icons/LUCIDE-LICENSE.txt`).
