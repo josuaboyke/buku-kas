@@ -169,7 +169,7 @@ main{padding:4px 16px 0}
 .dlg.on{display:grid}
 .dlg .card{max-width:340px;width:100%}
 .dlg h3{margin:0 0 6px;font-size:17px}
-.dlg p{margin:0 0 16px;color:var(--sub);font-size:14px}
+.dlg p{margin:0 0 16px;color:var(--sub);font-size:14px;white-space:pre-line}
 .dlg .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .toast{position:fixed;left:50%;bottom:calc(68px + env(safe-area-inset-bottom) + 16px);transform:translate(-50%,20px);opacity:0;z-index:40;background:var(--ink);color:var(--canvas);border-radius:12px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;transition:opacity .2s,transform .2s;pointer-events:none;max-width:calc(min(100vw,430px) - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -208,6 +208,7 @@ main{padding:4px 16px 0}
 .choice button{display:flex;gap:12px;align-items:center;text-align:left;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--card);width:100%}
 .choice button b{display:block;font-size:15px}.choice button small{display:block;color:var(--sub);font-size:13px}
 #acct .sh-body{padding-bottom:12px}
+@media(max-width:400px){#accPill svg{display:none}#accPill{padding:0 10px}.month b{min-width:5.4em}.hrow{gap:2px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -227,7 +228,7 @@ main{padding:4px 16px 0}
 
   <main id="home">
     <section class="card hero" aria-label="Ringkasan bulan">
-      <div class="lb">Saldo Bersih Bulan Ini</div>
+      <div class="lb" id="heroLb">Saldo Bersih Bulan Ini</div>
       <div class="big" id="net">Rp 0</div>
       <hr>
       <div class="two">
@@ -241,7 +242,7 @@ main{padding:4px 16px 0}
   </main>
 
   <main id="stats" hidden>
-    <div class="sec" style="margin-top:8px">Saldo per akun</div>
+    <div class="sec" style="margin-top:8px" id="walLb">Saldo per akun</div>
     <div class="wallets" id="wallets"></div>
     <div class="sec">Rincian</div>
     <section class="card">
@@ -394,7 +395,9 @@ $("#tundo").addEventListener("click",()=>{if(undoFn)undoFn();undoFn=null;$("#toa
 
 /* ---------- views ---------- */
 const matchAcc=(x,a)=>!a||x.acc===a||(x.t==="trf"&&x.to===a);
-const matchWho=x=>!S.who||x.by===S.who;
+const curWho=()=>S.who||S.me||"all";
+const matchWho=x=>{if(!S.book)return true;const w=curWho();return w==="all"||x.by===w||(!x.by&&w===S.me)};
+const mine=x=>!S.book||!x.by||x.by===S.me;
 const multi=()=>!!S.book&&S.members.length>1;
 const nameOf=id=>{const m=S.members.find(m=>m.user_id===id);return m?m.display_name:"Anggota"};
 const sum=(arr,t)=>arr.reduce((s,x)=>s+(x.t===t?x.a:0),0);
@@ -410,7 +413,7 @@ function render(){
 }
 function renderHome(){
   const arr=items(S.ym).filter(x=>matchAcc(x,S.accF)&&matchWho(x)),I=sum(arr.filter(x=>!S.accF||x.acc===S.accF),"inc"),O=sum(arr.filter(x=>!S.accF||x.acc===S.accF),"exp");
-  $("#net").textContent=rp(I-O);$("#net").className="big"+(I-O<0?" out":"");
+  $("#heroLb").textContent="Saldo Bersih Bulan Ini"+whoLabel();$("#net").textContent=rp(I-O);$("#net").className="big"+(I-O<0?" out":"");
   $("#sumIn").textContent=rp(I);$("#sumOut").textContent=rp(O);
   $("#accLbl").textContent=S.accF?ACC[S.accF].s:"Semua Akun";
   const q=S.q.trim().toLowerCase();
@@ -429,12 +432,15 @@ function row(x){
   const amt=x.t==="inc"?`<span class="amt in">+${rp(x.a)}</span>`:x.t==="exp"?`<span class="amt">-${rp(x.a)}</span>`:`<span class="amt tr">${rp(x.a)}</span>`;
   return`<button type="button" class="tx" data-id="${esc(x.id)}"><span class="ci" style="${tint(col)}">${ic(icn)}</span><span class="mid"><span class="t1" style="display:block">${esc(title)}</span><span class="t2" style="display:block">${esc(subt)}</span></span>${amt}</button>`;
 }
-$("#feed").addEventListener("click",e=>{const b=e.target.closest(".tx");if(b){const x=find(b.dataset.id);if(x)openSheet(x)}});
+$("#feed").addEventListener("click",e=>{const b=e.target.closest(".tx");if(!b)return;const x=find(b.dataset.id);if(!x)return;if(mine(x))openSheet(x);else showDetail(x)});
+function showDetail(x){const typ=x.t==="inc"?"Pemasukan":x.t==="exp"?"Pengeluaran":"Pindah saldo";
+  const lines=[`${typ}: ${rp(x.a)}`,x.t==="trf"?`${ACC[x.acc].l} → ${ACC[x.to].l}`:`${x.c} · ${ACC[x.acc].l}`,dLabel(x.d),x.n?`Catatan: ${x.n}`:"",`Dicatat oleh ${nameOf(x.by)}. Hanya pencatatnya yang bisa mengubah.`].filter(Boolean);
+  info(x.n||(x.t==="trf"?"Pindah saldo":x.c),lines.join("\n"))}
 
 function balances(){const end=keyOf(S.ym),b={cash:0,bank:0,qris:0};
   for(const k in S.months)if(k<=end)S.months[k].filter(matchWho).forEach(x=>{if(x.t==="inc")b[x.acc]+=x.a;else if(x.t==="exp")b[x.acc]-=x.a;else{b[x.acc]-=x.a;b[x.to]+=x.a}});return b}
 function renderStats(){
-  const b=balances(),tot=b.cash+b.bank+b.qris;
+  const b=balances(),tot=b.cash+b.bank+b.qris;$("#walLb").textContent="Saldo per akun"+whoLabel();
   $("#wallets").innerHTML=`<div class="card wal tot"><span class="ci" style="display:grid">${ic("wallet")}</span><small>Total saldo</small><b>${rp(tot)}</b></div>`+ACCK.map(k=>`<div class="card wal"><span class="ci" style="display:grid;${tint(k==="cash"?"#059669":k==="bank"?"#2563EB":"#4F46E5")}">${ic(ACC[k].i)}</span><small>${ACC[k].l}</small><b class="${b[k]<0?"out":""}">${rp(b[k])}</b></div>`).join("");
   document.querySelectorAll("#anSeg button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.t===S.an)));
   const t=S.an,arr=items(S.ym).filter(x=>x.t===t&&matchWho(x)),T=sum(arr,t);
@@ -446,7 +452,7 @@ function renderStats(){
   $("#donut").innerHTML=svg;
   $("#rank").innerHTML=rows.length?rows.map(([c,v])=>{const[icn,col]=meta(t,c);return`<div class="rk"><span class="ci" style="display:grid;${tint(col)}">${ic(icn)}</span><span class="nm">${esc(c)}<span>${Math.round(v/T*100)}%</span></span><span class="v">${rp(v)}</span><span class="bar"><i style="width:${(v/rows[0][1]*100).toFixed(1)}%;background:${col}"></i></span></div>`}).join("")
     :`<p class="sub" style="text-align:center;margin:0 0 4px;font-size:14px">Belum ada ${t==="exp"?"pengeluaran":"pemasukan"} di ${esc(mLabel(S.ym))}.</p>`;
-  if(multi()&&!S.who&&T){const per={};arr.forEach(x=>{const k=x.by||"";per[k]=(per[k]||0)+x.a});
+  if(multi()&&curWho()==="all"&&T){const per={};arr.forEach(x=>{const k=x.by||"";per[k]=(per[k]||0)+x.a});
     $("#rank").innerHTML+=`<div class="sec" style="margin:14px 0 4px">Per pencatat</div>`+Object.entries(per).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="rk"><span class="ci" style="display:grid;background:var(--seg);color:var(--sub)">${ic("user")}</span><span class="nm">${esc(k?nameOf(k):"Belum diketahui")}<span>${Math.round(v/T*100)}%</span></span><span class="v">${rp(v)}</span><span class="bar"><i style="width:${(v/T*100).toFixed(1)}%;background:var(--accent)"></i></span></div>`).join("")}
   noteBackup();renderShare();
 }
@@ -547,10 +553,10 @@ async function deliver(name,text,type){
   const blob=new Blob([text],{type});
   if(coarse&&navigator.canShare){const file=new File([blob],name,{type});if(navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return true}catch(e){if(e&&e.name==="AbortError")return false}}}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);return true}
-function csv(){const rows=[["Tanggal","Jenis","Kategori","Akun","Ke Akun","Catatan","Jumlah"]];
-  items(S.ym).slice().sort((a,b)=>a.d.localeCompare(b.d)||a.ts-b.ts).forEach(x=>rows.push([x.d,x.t==="inc"?"Pemasukan":x.t==="exp"?"Pengeluaran":"Pindah Saldo",x.c,ACC[x.acc].l,x.t==="trf"?ACC[x.to].l:"",x.n||"",String(x.t==="exp"?-x.a:x.a)]));
+function csv(){const rows=[["Tanggal","Jenis","Kategori","Akun","Ke Akun","Catatan","Jumlah",...(multi()?["Pencatat"]:[])]];
+  items(S.ym).filter(matchWho).slice().sort((a,b)=>a.d.localeCompare(b.d)||a.ts-b.ts).forEach(x=>rows.push([x.d,x.t==="inc"?"Pemasukan":x.t==="exp"?"Pengeluaran":"Pindah Saldo",x.c,ACC[x.acc].l,x.t==="trf"?ACC[x.to].l:"",x.n||"",String(x.t==="exp"?-x.a:x.a),...(multi()?[x.by?nameOf(x.by):""]:[])]));
   return rows.map(r=>r.map(v=>/[",;\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v).join(",")).join("\n")}
-$("#csv").addEventListener("click",async()=>{if(!items(S.ym).length){toast(`Belum ada transaksi di ${mLabel(S.ym)}`,null);return}await deliver(`buku-kas-${S.ym}.csv`,"﻿"+csv(),"text/csv")});
+$("#csv").addEventListener("click",async()=>{if(!items(S.ym).filter(matchWho).length){toast(`Belum ada transaksi di ${mLabel(S.ym)}`,null);return}await deliver(`buku-kas-${S.ym}.csv`,"﻿"+csv(),"text/csv")});
 let lastBk=0;
 function noteBackup(){const n=all().length,el=$("#bkNote");
   if(!n){el.textContent="Data tersimpan di perangkat ini saja.";el.classList.remove("warn");return}
@@ -570,7 +576,8 @@ $("#bkFile").addEventListener("change",async e=>{
   for(const t of["exp","inc"])for(const c of z.custom[t])if(!S.custom[t].includes(c))S.custom[t].push(c);
   await persist();render();toast(added?`${nf.format(added)} transaksi dipulihkan`:"Semua transaksi di file sudah ada",null)});
 let askFn=null;
-function ask(title,body,yes,fn){$("#dlgT").textContent=title;$("#dlg p").textContent=body;$("#dlgYes").textContent=yes;askFn=fn;$("#dlg").classList.add("on");$("#dlgNo").focus()}
+function ask(title,body,yes,fn){$("#dlgT").textContent=title;$("#dlg p").textContent=body;$("#dlgYes").textContent=yes;$("#dlgYes").style.display="";$("#dlgNo").textContent="Batal";$("#dlg .row").style.gridTemplateColumns="";askFn=fn;$("#dlg").classList.add("on");$("#dlgNo").focus()}
+function info(title,body){$("#dlgT").textContent=title;$("#dlg p").textContent=body;$("#dlgYes").style.display="none";$("#dlgNo").textContent="Tutup";$("#dlg .row").style.gridTemplateColumns="1fr";askFn=null;$("#dlg").classList.add("on");$("#dlgNo").focus()}
 $("#dlgNo").addEventListener("click",()=>$("#dlg").classList.remove("on"));
 $("#dlgYes").addEventListener("click",()=>{$("#dlg").classList.remove("on");const f=askFn;askFn=null;if(f)f()});
 $("#reset").addEventListener("click",()=>{if(S.book){toast("Buku bersama tidak bisa di-reset. Keluar dulu dari buku bersama.",null,true);return}
@@ -602,7 +609,11 @@ const Sync={busy:false,again:false,timer:null,
       if(S.me&&session.user.id!==S.me){setSync("auth","Akun berbeda");return}
       const ids=Object.keys(S.queue);
       for(let i=0;i<ids.length;i+=200){const chunk=ids.slice(i,i+200),rows=chunk.map(id=>S.queue[id]);
-        const{error}=await c.from("transactions").upsert(rows);if(error)throw error;
+        const{error}=await c.from("transactions").upsert(rows);
+        if(error&&error.code==="42501"){let refused=0;
+          for(let j=0;j<rows.length;j++){const r1=await c.from("transactions").upsert([rows[j]]);if(r1.error&&r1.error.code!=="42501")throw r1.error;if(r1.error)refused++;if(S.queue[chunk[j]]===rows[j])delete S.queue[chunk[j]]}
+          if(refused){S.cursor=null;toast(`${refused} perubahan ditolak karena bukan catatan Anda`,null,true)}continue}
+        if(error)throw error;
         chunk.forEach((id,j)=>{if(S.queue[id]===rows[j])delete S.queue[id]})}
       const cj=JSON.stringify(S.custom);
       if(cj!==S.customSynced){const{error}=await c.from("books").update({custom:S.custom}).eq("id",S.book.id);if(error)throw error;S.customSynced=cj}
@@ -633,9 +644,10 @@ const Sync={busy:false,again:false,timer:null,
 
 /* header: pencatat & status */
 function renderWho(){const el=$("#who");if(!multi()){el.classList.remove("on");S.who="";return}
-  if(S.who&&!S.members.some(m=>m.user_id===S.who))S.who="";
-  const ms=[...S.members].sort((a,b)=>(b.user_id===S.me)-(a.user_id===S.me));
-  el.innerHTML=`<button type="button" data-w="" aria-pressed="${!S.who}">Semua</button>`+ms.map(m=>`<button type="button" data-w="${esc(m.user_id)}" aria-pressed="${S.who===m.user_id}">${esc(m.display_name)}</button>`).join("");el.classList.add("on")}
+  if(S.who&&S.who!=="all"&&!S.members.some(m=>m.user_id===S.who))S.who="";
+  const w=curWho(),others=S.members.filter(m=>m.user_id!==S.me);
+  el.innerHTML=`<button type="button" data-w="" aria-pressed="${w===S.me}">Saya</button>`+others.map(m=>`<button type="button" data-w="${esc(m.user_id)}" aria-pressed="${w===m.user_id}">${esc(m.display_name)}</button>`).join("")+`<button type="button" data-w="all" aria-pressed="${w==="all"}">Gabungan</button>`;el.classList.add("on")}
+const whoLabel=()=>{if(!multi())return"";const w=curWho();return w==="all"?" · Gabungan":w===S.me?" · Saya":" · "+nameOf(w)};
 $("#who").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(b){S.who=b.dataset.w;render()}});
 function renderSyncBtn(){const b=$("#syncBtn");b.hidden=!S.book;if(!S.book)return;const st=S.sync.state,pend=Object.keys(S.queue).length;
   b.className="icb"+(st==="offline"?" off":st==="error"||st==="auth"?" err":pend?" pend":"");

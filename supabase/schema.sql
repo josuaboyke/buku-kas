@@ -80,8 +80,9 @@ drop policy if exists tx_select on public.transactions;
 drop policy if exists tx_insert on public.transactions;
 drop policy if exists tx_update on public.transactions;
 create policy tx_select on public.transactions for select to authenticated using (public.is_member(book_id));
-create policy tx_insert on public.transactions for insert to authenticated with check (public.is_member(book_id));
-create policy tx_update on public.transactions for update to authenticated using (public.is_member(book_id)) with check (public.is_member(book_id));
+-- semua anggota bisa melihat; hanya pencatatnya yang bisa menambah/mengubah/menghapus catatannya sendiri
+create policy tx_insert on public.transactions for insert to authenticated with check (public.is_member(book_id) and created_by = auth.uid());
+create policy tx_update on public.transactions for update to authenticated using (public.is_member(book_id) and created_by = auth.uid()) with check (public.is_member(book_id) and created_by = auth.uid());
 
 revoke all on public.books, public.members, public.transactions from anon;
 grant select, update on public.books to authenticated;

@@ -1,5 +1,5 @@
 // Buku Kas Harian — service worker. Naikkan VERSION setiap kali file aplikasi berubah.
-const VERSION = "bukukas-v3";
+const VERSION = "bukukas-v4";
 const SHELL = [
   "./",
   "./index.html",
