@@ -1,5 +1,5 @@
 // Buku Kas Harian — service worker. Naikkan VERSION setiap kali file aplikasi berubah.
-const VERSION = "bukukas-v4";
+const VERSION = "bukukas-v5";
 const SHELL = [
   "./",
   "./index.html",
@@ -14,7 +14,8 @@ const SHELL = [
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)));
+  // cache: "reload" melewati cache HTTP browser supaya versi baru benar-benar terambil
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: "reload" })))));
 });
 
 self.addEventListener("activate", (e) => {
