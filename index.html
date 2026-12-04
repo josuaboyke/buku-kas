@@ -176,6 +176,38 @@ main{padding:4px 16px 0}
 .toast svg.i{width:18px;height:18px;color:var(--inc)}
 .toast button{border:0;background:none;color:var(--accent2);font-weight:700;height:32px;padding:0 6px}
 .toast button[hidden]{display:none}
+.who{display:none;gap:6px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}.who.on{display:flex}
+.who button{flex:none;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;color:var(--sub)}
+.who button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--canvas)}
+#syncBtn{position:relative}#syncBtn[hidden]{display:none}
+#syncBtn .dot{position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--exp);display:none;box-shadow:0 0 0 2px var(--canvas)}
+#syncBtn.pend .dot{display:block;background:#F59E0B}#syncBtn.off .dot{display:block;background:var(--muted)}#syncBtn.err .dot{display:block}
+.by{display:inline-block;margin-left:2px}
+.share p{margin:0 0 12px;color:var(--sub);font-size:14px}
+.share .row{display:flex;gap:8px;flex-wrap:wrap}
+.share .row .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px}
+.share .row .btn svg.i{width:18px;height:18px}
+.share h3{margin:0 0 2px;font-size:16px}
+.mem{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.mem span{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:999px;background:var(--seg);font-size:13px;font-weight:600}
+.code{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.code small{display:block;font-size:12px;color:var(--sub)}
+.code b{font-size:22px;letter-spacing:.12em;font-weight:700}
+.st{font-size:12px;color:var(--sub);margin:0 0 12px}
+.fld{display:block;margin:0 0 12px}
+.fld span{display:block;font-size:12px;font-weight:600;color:var(--sub);margin-bottom:6px}
+.fld input{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--canvas);padding:0 14px;font-size:16px}
+.fld input.otp{font-size:24px;letter-spacing:.3em;text-align:center;font-weight:700}
+.fld input:focus{border-color:var(--accent);outline:0}
+.acct p{color:var(--sub);font-size:14px;margin:0 0 14px}
+.acct .btn{width:100%}
+.acct .alt{display:block;width:100%;margin-top:8px;height:44px;border:0;background:none;color:var(--accent);font-weight:600}
+.acct .err{color:var(--exp);font-size:13px;margin:-4px 0 12px;min-height:0}
+.acct .err:empty{display:none}
+.choice{display:grid;gap:10px}
+.choice button{display:flex;gap:12px;align-items:center;text-align:left;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--card);width:100%}
+.choice button b{display:block;font-size:15px}.choice button small{display:block;color:var(--sub);font-size:13px}
+#acct .sh-body{padding-bottom:12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -185,9 +217,11 @@ main{padding:4px 16px 0}
     <div class="hrow">
       <div class="month"><button class="icb" id="prev" aria-label="Bulan sebelumnya"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button><b id="mlabel" aria-live="polite"></b><button class="icb" id="next" aria-label="Bulan berikutnya"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></div>
       <div class="sp"></div>
+      <button class="icb" id="syncBtn" aria-label="Buku bersama" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" /></svg><span class="dot"></span></button>
       <button class="icb" id="sbtn" aria-label="Cari" aria-expanded="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></svg></button>
       <label class="pill" id="accPill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg><span id="accLbl">Semua Akun</span><select id="accF" aria-label="Saring akun"><option value="">Semua Akun</option><option value="cash">Tunai</option><option value="bank">Bank</option><option value="qris">QRIS</option></select></label>
     </div>
+    <div class="who" id="who" role="group" aria-label="Saring pencatat"></div>
     <div class="srch" id="srch"><input id="q" type="search" placeholder="Cari catatan atau kategori" aria-label="Cari transaksi" enterkeyhint="search"><button class="icb" id="sclose" aria-label="Tutup pencarian"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button></div>
   </header>
 
@@ -202,6 +236,7 @@ main{padding:4px 16px 0}
       </div>
     </section>
     <div class="note" id="banner" role="status"></div>
+    <div class="note" id="syncHint"></div>
     <div id="feed"></div>
   </main>
 
@@ -214,6 +249,8 @@ main{padding:4px 16px 0}
       <div class="donut"><svg viewBox="0 0 100 100" id="donut" aria-hidden="true"></svg><div class="ctr"><small id="dLbl">Total Keluar</small><b id="dVal">Rp 0</b></div></div>
       <div id="rank"></div>
     </section>
+    <div class="sec">Buku bersama</div>
+    <section class="card share" id="shareCard"></section>
     <div class="sec">Data</div>
     <div class="dm">
       <button class="btn ol" id="csv" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></svg>Export CSV</button>
@@ -269,12 +306,20 @@ main{padding:4px 16px 0}
   </section>
 </div>
 
+<div id="acctRoot">
+  <div class="scrim" id="acctScrim"></div>
+  <section class="sheet acct" id="acct" role="dialog" aria-modal="true" aria-labelledby="acctTitle" hidden>
+    <div class="sh-top"><div class="handle"></div><div class="sh-h"><h2 id="acctTitle">Buku bersama</h2><button class="icb" id="acctClose" aria-label="Tutup"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button></div></div>
+    <div class="sh-body" id="acctBody"></div>
+  </section>
+</div>
+
 <div class="dlg" id="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgT"><div class="card"><h3 id="dlgT">Hapus semua data?</h3><p>Semua transaksi dan kategori buatan sendiri di perangkat ini akan dihapus dan tidak bisa dikembalikan. Simpan Backup JSON dulu bila perlu.</p><div class="row"><button class="btn ol" id="dlgNo" type="button">Batal</button><button class="btn" style="background:var(--exp)" id="dlgYes" type="button">Hapus semua</button></div></div></div>
 <div class="toast" id="toast" role="status"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span id="tmsg"></span><button id="tundo" type="button" hidden>Urungkan</button></div>
 
 <script>
 {
-const IC={"house": "\u003cpath d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> \u003cpath d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "plus": "\u003cpath d=\"M5 12h14\" /> \u003cpath d=\"M12 5v14\" />", "chart-pie": "\u003cpath d=\"M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z\" /> \u003cpath d=\"M21.21 15.89A10 10 0 1 1 8 2.83\" />", "search": "\u003cpath d=\"m21 21-4.34-4.34\" /> \u003ccircle cx=\"11\" cy=\"11\" r=\"8\" />", "x": "\u003cpath d=\"M18 6 6 18\" /> \u003cpath d=\"m6 6 12 12\" />", "chevron-left": "\u003cpath d=\"m15 18-6-6 6-6\" />", "chevron-right": "\u003cpath d=\"m9 18 6-6-6-6\" />", "utensils": "\u003cpath d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /> \u003cpath d=\"M7 2v20\" /> \u003cpath d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" />", "car": "\u003cpath d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\" /> \u003ccircle cx=\"7\" cy=\"17\" r=\"2\" /> \u003cpath d=\"M9 17h6\" /> \u003ccircle cx=\"17\" cy=\"17\" r=\"2\" />", "shopping-bag": "\u003cpath d=\"M16 10a4 4 0 0 1-8 0\" /> \u003cpath d=\"M3.103 6.034h17.794\" /> \u003cpath d=\"M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z\" />", "receipt": "\u003cpath d=\"M12 17V7\" /> \u003cpath d=\"M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8\" /> \u003cpath d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\" />", "users": "\u003cpath d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> \u003cpath d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> \u003cpath d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> \u003ccircle cx=\"9\" cy=\"7\" r=\"4\" />", "gamepad-2": "\u003cline x1=\"6\" x2=\"10\" y1=\"11\" y2=\"11\" /> \u003cline x1=\"8\" x2=\"8\" y1=\"9\" y2=\"13\" /> \u003cline x1=\"15\" x2=\"15.01\" y1=\"12\" y2=\"12\" /> \u003cline x1=\"18\" x2=\"18.01\" y1=\"10\" y2=\"10\" /> \u003cpath d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z\" />", "heart-pulse": "\u003cpath d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" /> \u003cpath d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\" />", "ellipsis": "\u003ccircle cx=\"12\" cy=\"12\" r=\"1\" /> \u003ccircle cx=\"19\" cy=\"12\" r=\"1\" /> \u003ccircle cx=\"5\" cy=\"12\" r=\"1\" />", "briefcase": "\u003cpath d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\" /> \u003crect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\" />", "laptop": "\u003cpath d=\"M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z\" /> \u003cpath d=\"M20.054 15.987H3.946\" />", "trending-up": "\u003cpath d=\"M16 7h6v6\" /> \u003cpath d=\"m22 7-8.5 8.5-5-5L2 17\" />", "wallet": "\u003cpath d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" /> \u003cpath d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" />", "landmark": "\u003cpath d=\"M10 18v-7\" /> \u003cpath d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\" /> \u003cpath d=\"M14 18v-7\" /> \u003cpath d=\"M18 18v-7\" /> \u003cpath d=\"M3 22h18\" /> \u003cpath d=\"M6 18v-7\" />", "qr-code": "\u003crect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\" /> \u003crect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\" /> \u003crect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" /> \u003cpath d=\"M21 16h-3a2 2 0 0 0-2 2v3\" /> \u003cpath d=\"M21 21v.01\" /> \u003cpath d=\"M12 7v3a2 2 0 0 1-2 2H7\" /> \u003cpath d=\"M3 12h.01\" /> \u003cpath d=\"M12 3h.01\" /> \u003cpath d=\"M12 16v.01\" /> \u003cpath d=\"M16 12h1\" /> \u003cpath d=\"M21 12v.01\" /> \u003cpath d=\"M12 21v-1\" />", "calendar": "\u003cpath d=\"M8 2v3\" /> \u003cpath d=\"M16 2v3\" /> \u003crect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> \u003cpath d=\"M3 9h18\" />", "arrow-up-right": "\u003cpath d=\"M7 7h10v10\" /> \u003cpath d=\"M7 17 17 7\" />", "arrow-down-left": "\u003cpath d=\"M17 7 7 17\" /> \u003cpath d=\"M17 17H7V7\" />", "arrow-left-right": "\u003cpath d=\"M8 3 4 7l4 4\" /> \u003cpath d=\"M4 7h16\" /> \u003cpath d=\"m16 21 4-4-4-4\" /> \u003cpath d=\"M20 17H4\" />", "delete": "\u003cpath d=\"M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z\" /> \u003cpath d=\"m12 9 6 6\" /> \u003cpath d=\"m18 9-6 6\" />", "trash-2": "\u003cpath d=\"M10 11v6\" /> \u003cpath d=\"M14 11v6\" /> \u003cpath d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> \u003cpath d=\"M3 6h18\" /> \u003cpath d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />", "download": "\u003cpath d=\"M12 15V3\" /> \u003cpath d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> \u003cpath d=\"m7 10 5 5 5-5\" />", "upload": "\u003cpath d=\"M12 3v12\" /> \u003cpath d=\"m17 8-5-5-5 5\" /> \u003cpath d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" />", "check": "\u003cpath d=\"M20 6 9 17l-5-5\" />"};
+const IC={"house": "\u003cpath d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> \u003cpath d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "plus": "\u003cpath d=\"M5 12h14\" /> \u003cpath d=\"M12 5v14\" />", "chart-pie": "\u003cpath d=\"M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z\" /> \u003cpath d=\"M21.21 15.89A10 10 0 1 1 8 2.83\" />", "search": "\u003cpath d=\"m21 21-4.34-4.34\" /> \u003ccircle cx=\"11\" cy=\"11\" r=\"8\" />", "x": "\u003cpath d=\"M18 6 6 18\" /> \u003cpath d=\"m6 6 12 12\" />", "chevron-left": "\u003cpath d=\"m15 18-6-6 6-6\" />", "chevron-right": "\u003cpath d=\"m9 18 6-6-6-6\" />", "utensils": "\u003cpath d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /> \u003cpath d=\"M7 2v20\" /> \u003cpath d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" />", "car": "\u003cpath d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\" /> \u003ccircle cx=\"7\" cy=\"17\" r=\"2\" /> \u003cpath d=\"M9 17h6\" /> \u003ccircle cx=\"17\" cy=\"17\" r=\"2\" />", "shopping-bag": "\u003cpath d=\"M16 10a4 4 0 0 1-8 0\" /> \u003cpath d=\"M3.103 6.034h17.794\" /> \u003cpath d=\"M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z\" />", "receipt": "\u003cpath d=\"M12 17V7\" /> \u003cpath d=\"M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8\" /> \u003cpath d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\" />", "users": "\u003cpath d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> \u003cpath d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> \u003cpath d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> \u003ccircle cx=\"9\" cy=\"7\" r=\"4\" />", "gamepad-2": "\u003cline x1=\"6\" x2=\"10\" y1=\"11\" y2=\"11\" /> \u003cline x1=\"8\" x2=\"8\" y1=\"9\" y2=\"13\" /> \u003cline x1=\"15\" x2=\"15.01\" y1=\"12\" y2=\"12\" /> \u003cline x1=\"18\" x2=\"18.01\" y1=\"10\" y2=\"10\" /> \u003cpath d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z\" />", "heart-pulse": "\u003cpath d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" /> \u003cpath d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\" />", "ellipsis": "\u003ccircle cx=\"12\" cy=\"12\" r=\"1\" /> \u003ccircle cx=\"19\" cy=\"12\" r=\"1\" /> \u003ccircle cx=\"5\" cy=\"12\" r=\"1\" />", "briefcase": "\u003cpath d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\" /> \u003crect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\" />", "laptop": "\u003cpath d=\"M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z\" /> \u003cpath d=\"M20.054 15.987H3.946\" />", "trending-up": "\u003cpath d=\"M16 7h6v6\" /> \u003cpath d=\"m22 7-8.5 8.5-5-5L2 17\" />", "wallet": "\u003cpath d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" /> \u003cpath d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" />", "landmark": "\u003cpath d=\"M10 18v-7\" /> \u003cpath d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\" /> \u003cpath d=\"M14 18v-7\" /> \u003cpath d=\"M18 18v-7\" /> \u003cpath d=\"M3 22h18\" /> \u003cpath d=\"M6 18v-7\" />", "qr-code": "\u003crect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\" /> \u003crect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\" /> \u003crect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" /> \u003cpath d=\"M21 16h-3a2 2 0 0 0-2 2v3\" /> \u003cpath d=\"M21 21v.01\" /> \u003cpath d=\"M12 7v3a2 2 0 0 1-2 2H7\" /> \u003cpath d=\"M3 12h.01\" /> \u003cpath d=\"M12 3h.01\" /> \u003cpath d=\"M12 16v.01\" /> \u003cpath d=\"M16 12h1\" /> \u003cpath d=\"M21 12v.01\" /> \u003cpath d=\"M12 21v-1\" />", "calendar": "\u003cpath d=\"M8 2v3\" /> \u003cpath d=\"M16 2v3\" /> \u003crect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> \u003cpath d=\"M3 9h18\" />", "arrow-up-right": "\u003cpath d=\"M7 7h10v10\" /> \u003cpath d=\"M7 17 17 7\" />", "arrow-down-left": "\u003cpath d=\"M17 7 7 17\" /> \u003cpath d=\"M17 17H7V7\" />", "arrow-left-right": "\u003cpath d=\"M8 3 4 7l4 4\" /> \u003cpath d=\"M4 7h16\" /> \u003cpath d=\"m16 21 4-4-4-4\" /> \u003cpath d=\"M20 17H4\" />", "delete": "\u003cpath d=\"M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z\" /> \u003cpath d=\"m12 9 6 6\" /> \u003cpath d=\"m18 9-6 6\" />", "trash-2": "\u003cpath d=\"M10 11v6\" /> \u003cpath d=\"M14 11v6\" /> \u003cpath d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> \u003cpath d=\"M3 6h18\" /> \u003cpath d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />", "download": "\u003cpath d=\"M12 15V3\" /> \u003cpath d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> \u003cpath d=\"m7 10 5 5 5-5\" />", "upload": "\u003cpath d=\"M12 3v12\" /> \u003cpath d=\"m17 8-5-5-5 5\" /> \u003cpath d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" />", "check": "\u003cpath d=\"M20 6 9 17l-5-5\" />", "cloud": "\u003cpath d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z\" />", "cloud-off": "\u003cpath d=\"M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057\" /> \u003cpath d=\"M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78\" /> \u003cpath d=\"m2 2 20 20\" />", "refresh-cw": "\u003cpath d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /> \u003cpath d=\"M21 3v5h-5\" /> \u003cpath d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /> \u003cpath d=\"M8 16H3v5\" />", "user": "\u003cpath d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /> \u003ccircle cx=\"12\" cy=\"7\" r=\"4\" />", "log-out": "\u003cpath d=\"m16 17 5-5-5-5\" /> \u003cpath d=\"M21 12H9\" /> \u003cpath d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\" />", "copy": "\u003crect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /> \u003cpath d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />", "share-2": "\u003ccircle cx=\"18\" cy=\"5\" r=\"3\" /> \u003ccircle cx=\"6\" cy=\"12\" r=\"3\" /> \u003ccircle cx=\"18\" cy=\"19\" r=\"3\" /> \u003cline x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\" /> \u003cline x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\" />", "mail": "\u003cpath d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\" /> \u003crect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\" />", "book-open": "\u003cpath d=\"M12 5v16\" /> \u003cpath d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\" />"};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||""}</svg>`;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -306,10 +351,11 @@ function meta(t,name){
 }
 const tint=(col)=>`background:color-mix(in srgb,${col} 13%,transparent);color:${col}`;
 const valid=x=>x&&typeof x.id==="string"&&(x.t==="inc"||x.t==="exp"||x.t==="trf")&&typeof x.a==="number"&&x.a>0&&typeof x.d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x.d);
-const fix=x=>({...x,acc:ACC[x.acc]?x.acc:"cash",...(x.t==="trf"?{to:ACC[x.to]?x.to:"bank",c:"Pindah Saldo"}:{c:typeof x.c==="string"&&x.c?x.c:"Lainnya"})});
+const fix=x=>({...x,by:typeof x.by==="string"?x.by:undefined,acc:ACC[x.acc]?x.acc:"cash",...(x.t==="trf"?{to:ACC[x.to]?x.to:"bank",c:"Pindah Saldo"}:{c:typeof x.c==="string"&&x.c?x.c:"Lainnya"})});
 
 const S={months:{},custom:{exp:[],inc:[]},ym:ymOf(today()),view:"home",accF:"",q:"",an:"exp",
-  f:{t:"exp",amt:"",cat:"Makan & Minum",acc:"cash",to:"bank",date:today(),note:"",edit:null},lastCat:{exp:"Makan & Minum",inc:"Gaji"},lastAcc:"cash"};
+  f:{t:"exp",amt:"",cat:"Makan & Minum",acc:"cash",to:"bank",date:today(),note:"",edit:null},lastCat:{exp:"Makan & Minum",inc:"Gaji"},lastAcc:"cash",
+  book:null,members:[],me:null,who:"",queue:{},cursor:null,customSynced:"",sync:{state:"off",last:0}};
 const items=ym=>S.months[keyOf(ym)]||[];
 const all=()=>Object.values(S.months).flat();
 
@@ -324,17 +370,22 @@ const kvGet=k=>idb?idbGet(k):Promise.resolve(lsGet(k));
 const kvPut=(k,v)=>idb?idbPut(k,v):Promise.resolve(lsPut(k,v));
 function save(){clearTimeout(saveT);saveT=setTimeout(persist,120)}
 async function persist(){
-  try{await kvPut("state",{v:2,months:S.months,custom:S.custom,lastCat:S.lastCat,lastAcc:S.lastAcc});if(bc)bc.postMessage("changed");noteBackup()}
+  try{await kvPut("state",{v:2,months:S.months,custom:S.custom,lastCat:S.lastCat,lastAcc:S.lastAcc});
+    await kvPut("sync",{book:S.book,members:S.members,me:S.me,queue:S.queue,cursor:S.cursor,customSynced:S.customSynced});
+    if(bc)bc.postMessage("changed");noteBackup();if(S.book)Sync.kick()}
   catch(e){toast("Gagal menyimpan. Memori perangkat mungkin penuh; buat Backup JSON sekarang.",null,true)}
 }
 function sanitize(st){const m={};if(st&&st.months&&typeof st.months==="object")for(const k in st.months)if(/^m-\d{4}-\d{2}$/.test(k)&&Array.isArray(st.months[k])){const a=st.months[k].filter(valid).map(fix);if(a.length)m[k]=a}
   const c=st&&st.custom||{},cl=x=>Array.isArray(x)?x.filter(v=>typeof v==="string"&&v.trim()).map(v=>v.slice(0,24)).slice(0,40):[];return{months:m,custom:{exp:cl(c.exp),inc:cl(c.inc)}}}
 async function load(){const st=await kvGet("state")||{};const z=sanitize(st);S.months=z.months;S.custom=z.custom;
-  if(st.lastCat&&typeof st.lastCat==="object")S.lastCat={...S.lastCat,...st.lastCat};if(ACC[st.lastAcc])S.lastAcc=st.lastAcc}
+  if(st.lastCat&&typeof st.lastCat==="object")S.lastCat={...S.lastCat,...st.lastCat};if(ACC[st.lastAcc])S.lastAcc=st.lastAcc;
+  const sy=await kvGet("sync")||{};S.book=sy.book&&sy.book.id?sy.book:null;S.members=Array.isArray(sy.members)?sy.members:[];S.me=typeof sy.me==="string"?sy.me:null;
+  S.queue=sy.queue&&typeof sy.queue==="object"?sy.queue:{};S.cursor=typeof sy.cursor==="string"?sy.cursor:null;S.customSynced=typeof sy.customSynced==="string"?sy.customSynced:""}
 if(bc)bc.onmessage=async()=>{await load();render()};
-function put(x){const k=keyOf(ymOf(x.d));S.months[k]=[...(S.months[k]||[]),x];save()}
+function enqueue(x,del){if(!S.book)return;S.queue[x.id]=toRow(x,del)}
+function put(x){const k=keyOf(ymOf(x.d));S.months[k]=[...(S.months[k]||[]),x];enqueue(x);save()}
 function find(id){for(const k in S.months){const x=S.months[k].find(x=>x.id===id);if(x)return x}return null}
-function drop(id){for(const k in S.months){const i=S.months[k].findIndex(x=>x.id===id);if(i>-1){const x=S.months[k][i];S.months[k]=S.months[k].filter(y=>y.id!==id);if(!S.months[k].length)delete S.months[k];save();return x}}return null}
+function drop(id){for(const k in S.months){const i=S.months[k].findIndex(x=>x.id===id);if(i>-1){const x=S.months[k][i];S.months[k]=S.months[k].filter(y=>y.id!==id);if(!S.months[k].length)delete S.months[k];enqueue(x,true);save();return x}}return null}
 
 /* ---------- toast ---------- */
 let tt,undoFn;
@@ -343,6 +394,9 @@ $("#tundo").addEventListener("click",()=>{if(undoFn)undoFn();undoFn=null;$("#toa
 
 /* ---------- views ---------- */
 const matchAcc=(x,a)=>!a||x.acc===a||(x.t==="trf"&&x.to===a);
+const matchWho=x=>!S.who||x.by===S.who;
+const multi=()=>!!S.book&&S.members.length>1;
+const nameOf=id=>{const m=S.members.find(m=>m.user_id===id);return m?m.display_name:"Anggota"};
 const sum=(arr,t)=>arr.reduce((s,x)=>s+(x.t===t?x.a:0),0);
 function render(){
   $("#mlabel").textContent=mLabel(S.ym);
@@ -351,10 +405,11 @@ function render(){
   if(S.view==="home")$("#tHome").setAttribute("aria-current","page");else $("#tStats").setAttribute("aria-current","page");
   $("#sbtn").style.display=$("#accPill").style.display=S.view==="home"?"":"none";
   if(S.view!=="home")$("#srch").classList.remove("on");
+  renderWho();renderSyncBtn();
   S.view==="home"?renderHome():renderStats();
 }
 function renderHome(){
-  const arr=items(S.ym).filter(x=>matchAcc(x,S.accF)),I=sum(arr.filter(x=>!S.accF||x.acc===S.accF),"inc"),O=sum(arr.filter(x=>!S.accF||x.acc===S.accF),"exp");
+  const arr=items(S.ym).filter(x=>matchAcc(x,S.accF)&&matchWho(x)),I=sum(arr.filter(x=>!S.accF||x.acc===S.accF),"inc"),O=sum(arr.filter(x=>!S.accF||x.acc===S.accF),"exp");
   $("#net").textContent=rp(I-O);$("#net").className="big"+(I-O<0?" out":"");
   $("#sumIn").textContent=rp(I);$("#sumOut").textContent=rp(O);
   $("#accLbl").textContent=S.accF?ACC[S.accF].s:"Semua Akun";
@@ -370,19 +425,19 @@ function renderHome(){
 }
 function row(x){
   const[icn,col]=meta(x.t,x.c),title=x.n||(x.t==="trf"?"Pindah saldo":x.c);
-  const subt=x.t==="trf"?`${ACC[x.acc].l} → ${ACC[x.to].l}`:`${x.c} • ${ACC[x.acc].s}`;
+  const subt=(x.t==="trf"?`${ACC[x.acc].l} → ${ACC[x.to].l}`:`${x.c} • ${ACC[x.acc].s}`)+(multi()&&x.by?` • ${nameOf(x.by)}`:"");
   const amt=x.t==="inc"?`<span class="amt in">+${rp(x.a)}</span>`:x.t==="exp"?`<span class="amt">-${rp(x.a)}</span>`:`<span class="amt tr">${rp(x.a)}</span>`;
   return`<button type="button" class="tx" data-id="${esc(x.id)}"><span class="ci" style="${tint(col)}">${ic(icn)}</span><span class="mid"><span class="t1" style="display:block">${esc(title)}</span><span class="t2" style="display:block">${esc(subt)}</span></span>${amt}</button>`;
 }
 $("#feed").addEventListener("click",e=>{const b=e.target.closest(".tx");if(b){const x=find(b.dataset.id);if(x)openSheet(x)}});
 
 function balances(){const end=keyOf(S.ym),b={cash:0,bank:0,qris:0};
-  for(const k in S.months)if(k<=end)S.months[k].forEach(x=>{if(x.t==="inc")b[x.acc]+=x.a;else if(x.t==="exp")b[x.acc]-=x.a;else{b[x.acc]-=x.a;b[x.to]+=x.a}});return b}
+  for(const k in S.months)if(k<=end)S.months[k].filter(matchWho).forEach(x=>{if(x.t==="inc")b[x.acc]+=x.a;else if(x.t==="exp")b[x.acc]-=x.a;else{b[x.acc]-=x.a;b[x.to]+=x.a}});return b}
 function renderStats(){
   const b=balances(),tot=b.cash+b.bank+b.qris;
   $("#wallets").innerHTML=`<div class="card wal tot"><span class="ci" style="display:grid">${ic("wallet")}</span><small>Total saldo</small><b>${rp(tot)}</b></div>`+ACCK.map(k=>`<div class="card wal"><span class="ci" style="display:grid;${tint(k==="cash"?"#059669":k==="bank"?"#2563EB":"#4F46E5")}">${ic(ACC[k].i)}</span><small>${ACC[k].l}</small><b class="${b[k]<0?"out":""}">${rp(b[k])}</b></div>`).join("");
   document.querySelectorAll("#anSeg button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.t===S.an)));
-  const t=S.an,arr=items(S.ym).filter(x=>x.t===t),T=sum(arr,t);
+  const t=S.an,arr=items(S.ym).filter(x=>x.t===t&&matchWho(x)),T=sum(arr,t);
   $("#dLbl").textContent=t==="exp"?"Total Keluar":"Total Masuk";$("#dVal").textContent=rp(T);
   const m={};arr.forEach(x=>m[x.c]=(m[x.c]||0)+x.a);
   const rows=Object.entries(m).sort((a,b)=>b[1]-a[1]);
@@ -391,7 +446,9 @@ function renderStats(){
   $("#donut").innerHTML=svg;
   $("#rank").innerHTML=rows.length?rows.map(([c,v])=>{const[icn,col]=meta(t,c);return`<div class="rk"><span class="ci" style="display:grid;${tint(col)}">${ic(icn)}</span><span class="nm">${esc(c)}<span>${Math.round(v/T*100)}%</span></span><span class="v">${rp(v)}</span><span class="bar"><i style="width:${(v/rows[0][1]*100).toFixed(1)}%;background:${col}"></i></span></div>`}).join("")
     :`<p class="sub" style="text-align:center;margin:0 0 4px;font-size:14px">Belum ada ${t==="exp"?"pengeluaran":"pemasukan"} di ${esc(mLabel(S.ym))}.</p>`;
-  noteBackup();
+  if(multi()&&!S.who&&T){const per={};arr.forEach(x=>{const k=x.by||"";per[k]=(per[k]||0)+x.a});
+    $("#rank").innerHTML+=`<div class="sec" style="margin:14px 0 4px">Per pencatat</div>`+Object.entries(per).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="rk"><span class="ci" style="display:grid;background:var(--seg);color:var(--sub)">${ic("user")}</span><span class="nm">${esc(k?nameOf(k):"Belum diketahui")}<span>${Math.round(v/T*100)}%</span></span><span class="v">${rp(v)}</span><span class="bar"><i style="width:${(v/T*100).toFixed(1)}%;background:var(--accent)"></i></span></div>`).join("")}
+  noteBackup();renderShare();
 }
 $("#anSeg").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b){S.an=b.dataset.t;renderStats()}});
 
@@ -463,6 +520,7 @@ $("#save").addEventListener("click",()=>{
   const a=Number(F.amt)||0;if(!a||(F.t==="trf"&&F.acc===F.to))return;
   const old=F.edit?drop(F.edit):null;
   const x={id:old?old.id:uid(),t:F.t,a,acc:F.acc,c:F.t==="trf"?"Pindah Saldo":F.cat,n:F.note.trim().slice(0,80),d:F.date,ts:old?old.ts:Date.now()};
+  const by=old?old.by:S.me;if(by)x.by=by;
   if(F.t==="trf")x.to=F.to;else S.lastCat[F.t]=F.cat;
   S.lastAcc=F.acc;put(x);
   if(ymOf(x.d)!==S.ym)S.ym=ymOf(x.d);
@@ -476,6 +534,7 @@ $("#delTx").addEventListener("click",()=>{const x=drop(F.edit);closeSheet();rend
  top.addEventListener("touchend",e=>{if(y0===null)return;const dy=e.changedTouches[0].clientY-y0;$("#sheet").style.transform="";y0=null;if(dy>90)closeSheet()});}
 addEventListener("keydown",e=>{
   if($("#dlg").classList.contains("on")){if(e.key==="Escape")$("#dlg").classList.remove("on");return}
+  if($("#acctRoot").classList.contains("open")){if(e.key==="Escape")closeAcct();return}
   if(!$("#sheetRoot").classList.contains("open"))return;
   if(e.key==="Escape"){closeSheet();return}
   if(document.activeElement&&document.activeElement.matches("input:not([type=date])"))return;
@@ -507,13 +566,187 @@ $("#bkFile").addEventListener("change",async e=>{
   let st;try{st=JSON.parse(await f.text())}catch(err){toast("File tidak bisa dibaca",null);return}
   if(!st||st.app!=="buku-kas"){toast("Ini bukan file backup Buku Kas",null);return}
   const z=sanitize(st);let added=0;
-  for(const k in z.months){const have=new Set((S.months[k]||[]).map(x=>x.id));const add=z.months[k].filter(x=>!have.has(x.id));added+=add.length;if(add.length)S.months[k]=[...(S.months[k]||[]),...add]}
+  for(const k in z.months){const have=new Set((S.months[k]||[]).map(x=>x.id));const add=z.months[k].filter(x=>!have.has(x.id)).map(x=>(S.book&&!x.by&&S.me?{...x,by:S.me}:x));added+=add.length;if(add.length){S.months[k]=[...(S.months[k]||[]),...add];add.forEach(x=>enqueue(x))}}
   for(const t of["exp","inc"])for(const c of z.custom[t])if(!S.custom[t].includes(c))S.custom[t].push(c);
   await persist();render();toast(added?`${nf.format(added)} transaksi dipulihkan`:"Semua transaksi di file sudah ada",null)});
-$("#reset").addEventListener("click",()=>{$("#dlg").classList.add("on");$("#dlgNo").focus()});
+let askFn=null;
+function ask(title,body,yes,fn){$("#dlgT").textContent=title;$("#dlg p").textContent=body;$("#dlgYes").textContent=yes;askFn=fn;$("#dlg").classList.add("on");$("#dlgNo").focus()}
 $("#dlgNo").addEventListener("click",()=>$("#dlg").classList.remove("on"));
-$("#dlgYes").addEventListener("click",async()=>{const snap={months:S.months,custom:S.custom};S.months={};S.custom={exp:[],inc:[]};await persist();$("#dlg").classList.remove("on");render();
-  toast("Semua data dihapus",async()=>{S.months=snap.months;S.custom=snap.custom;await persist();render()})});
+$("#dlgYes").addEventListener("click",()=>{$("#dlg").classList.remove("on");const f=askFn;askFn=null;if(f)f()});
+$("#reset").addEventListener("click",()=>{if(S.book){toast("Buku bersama tidak bisa di-reset. Keluar dulu dari buku bersama.",null,true);return}
+  ask("Hapus semua data?","Semua transaksi dan kategori buatan sendiri di perangkat ini akan dihapus. Simpan Backup JSON dulu bila perlu.","Hapus semua",async()=>{const snap={months:S.months,custom:S.custom};S.months={};S.custom={exp:[],inc:[]};await persist();render();
+  toast("Semua data dihapus",async()=>{S.months=snap.months;S.custom=snap.custom;await persist();render()})})});
+
+/* ---------- buku bersama (Supabase) ---------- */
+const SB_URL="https://gtfqhbuksuhwigioycnh.supabase.co",SB_KEY="sb_publishable_sQjGUGg9sSYmiJyLN0pxNQ_nemht4sb";
+const APP_URL=location.origin+location.pathname.replace(/index\.html$/,"");
+let sb=null,chan=null;
+const loadLib=()=>new Promise((res,rej)=>{if(window.supabase)return res();const sc=document.createElement("script");sc.src="vendor/supabase.js";sc.onload=()=>res();sc.onerror=()=>rej(new Error("Pustaka sinkronisasi gagal dimuat"));document.head.appendChild(sc)});
+async function client(){if(sb)return sb;await loadLib();sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"bukukas-auth"}});
+  sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT"&&S.book)setSync("auth")});return sb}
+function toRow(x,del){return{id:x.id,book_id:S.book.id,t:x.t,a:x.a,c:x.t==="trf"?"Pindah Saldo":(x.c||"Lainnya"),n:x.n||"",d:x.d,acc:x.acc,to_acc:x.t==="trf"?x.to:null,ts:x.ts||Date.now(),deleted:!!del}}
+function fromRow(r){const x={id:r.id,t:r.t,a:Number(r.a),c:r.c,n:r.n||"",d:String(r.d).slice(0,10),acc:r.acc,ts:Number(r.ts),by:r.created_by};if(r.t==="trf")x.to=r.to_acc;return x}
+function removeLocal(id){for(const k in S.months){const i=S.months[k].findIndex(x=>x.id===id);if(i>-1){S.months[k]=S.months[k].filter(y=>y.id!==id);if(!S.months[k].length)delete S.months[k];return true}}return false}
+function applyRows(rows){let ch=false;for(const r of rows||[]){if(!r||!r.id||S.queue[r.id])continue;const had=removeLocal(r.id);
+  if(!r.deleted){const x=fromRow(r);if(valid(x)){const y=fix(x),k=keyOf(ymOf(y.d));S.months[k]=[...(S.months[k]||[]),y];ch=true;continue}}if(had)ch=true}return ch}
+async function writeSync(){try{await kvPut("state",{v:2,months:S.months,custom:S.custom,lastCat:S.lastCat,lastAcc:S.lastAcc});await kvPut("sync",{book:S.book,members:S.members,me:S.me,queue:S.queue,cursor:S.cursor,customSynced:S.customSynced})}catch(e){}}
+function setSync(state,msg){S.sync.state=state;S.sync.msg=msg||"";renderSyncBtn();if(S.view==="stats")renderShare()}
+const Sync={busy:false,again:false,timer:null,
+  kick(){clearTimeout(this.timer);this.timer=setTimeout(()=>this.run(),400)},
+  async run(){
+    if(!S.book)return;if(this.busy){this.again=true;return}this.busy=true;
+    try{
+      if(!navigator.onLine){setSync("offline");return}
+      setSync("syncing");const c=await client();const{data:{session}}=await c.auth.getSession();
+      if(!session){setSync("auth");return}
+      if(S.me&&session.user.id!==S.me){setSync("auth","Akun berbeda");return}
+      const ids=Object.keys(S.queue);
+      for(let i=0;i<ids.length;i+=200){const chunk=ids.slice(i,i+200),rows=chunk.map(id=>S.queue[id]);
+        const{error}=await c.from("transactions").upsert(rows);if(error)throw error;
+        chunk.forEach((id,j)=>{if(S.queue[id]===rows[j])delete S.queue[id]})}
+      const cj=JSON.stringify(S.custom);
+      if(cj!==S.customSynced){const{error}=await c.from("books").update({custom:S.custom}).eq("id",S.book.id);if(error)throw error;S.customSynced=cj}
+      let changed=false,off=0,maxU=S.cursor;const lb=S.cursor?new Date(new Date(S.cursor).getTime()-5000).toISOString():null;
+      for(;;){let q=c.from("transactions").select("*").eq("book_id",S.book.id).order("updated_at",{ascending:true}).order("id",{ascending:true}).range(off,off+999);if(lb)q=q.gt("updated_at",lb);
+        const{data,error}=await q;if(error)throw error;if(applyRows(data))changed=true;
+        for(const r of data)if(!maxU||r.updated_at>maxU)maxU=r.updated_at;if(data.length<1000)break;off+=1000}
+      S.cursor=maxU;
+      const[bk,mem]=await Promise.all([c.from("books").select("id,name,invite_code,custom").eq("id",S.book.id).maybeSingle(),c.from("members").select("user_id,display_name").eq("book_id",S.book.id).order("joined_at")]);
+      if(bk.error)throw bk.error;if(mem.error)throw mem.error;
+      if(bk.data){const local=JSON.stringify(S.custom)===S.customSynced;S.book=bk.data;
+        if(local){S.custom=sanitize({custom:bk.data.custom}).custom;S.customSynced=JSON.stringify(S.custom);changed=true}}
+      else{setSync("error","Anda bukan lagi anggota buku ini");return}
+      if(JSON.stringify(mem.data)!==JSON.stringify(S.members)){S.members=mem.data||[];changed=true}
+      await writeSync();S.sync.last=Date.now();
+      setSync(Object.keys(S.queue).length?"pending":"ok");if(changed)render();
+    }catch(e){console.warn("sync",e);setSync(navigator.onLine?"error":"offline",e&&e.message)}
+    finally{this.busy=false;if(this.again){this.again=false;this.kick()}}
+  },
+  async listen(){if(!S.book||chan)return;try{const c=await client();const f="book_id=eq."+S.book.id;
+    chan=c.channel("book-"+S.book.id)
+      .on("postgres_changes",{event:"*",schema:"public",table:"transactions",filter:f},p=>{if(p.new&&p.new.id&&applyRows([p.new])){writeSync();render()}})
+      .on("postgres_changes",{event:"*",schema:"public",table:"members",filter:f},()=>this.kick())
+      .on("postgres_changes",{event:"UPDATE",schema:"public",table:"books",filter:"id=eq."+S.book.id},()=>this.kick())
+      .subscribe()}catch(e){}},
+  stop(){if(chan&&sb)sb.removeChannel(chan);chan=null}
+};
+
+/* header: pencatat & status */
+function renderWho(){const el=$("#who");if(!multi()){el.classList.remove("on");S.who="";return}
+  if(S.who&&!S.members.some(m=>m.user_id===S.who))S.who="";
+  const ms=[...S.members].sort((a,b)=>(b.user_id===S.me)-(a.user_id===S.me));
+  el.innerHTML=`<button type="button" data-w="" aria-pressed="${!S.who}">Semua</button>`+ms.map(m=>`<button type="button" data-w="${esc(m.user_id)}" aria-pressed="${S.who===m.user_id}">${esc(m.display_name)}</button>`).join("");el.classList.add("on")}
+$("#who").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(b){S.who=b.dataset.w;render()}});
+function renderSyncBtn(){const b=$("#syncBtn");b.hidden=!S.book;if(!S.book)return;const st=S.sync.state,pend=Object.keys(S.queue).length;
+  b.className="icb"+(st==="offline"?" off":st==="error"||st==="auth"?" err":pend?" pend":"");
+  b.firstElementChild.outerHTML=ic(st==="offline"||st==="error"||st==="auth"?"cloud-off":"cloud");
+  b.setAttribute("aria-label","Buku bersama: "+syncText())}
+function syncText(){const st=S.sync.state,pend=Object.keys(S.queue).length;
+  if(st==="offline")return pend?`Offline · ${pend} perubahan menunggu dikirim`:"Offline · perubahan dikirim saat online";
+  if(st==="syncing")return"Menyinkronkan…";
+  if(st==="auth")return"Sesi masuk berakhir. Masuk lagi untuk melanjutkan sinkronisasi.";
+  if(st==="error")return"Gagal sinkron"+(S.sync.msg?`: ${S.sync.msg}`:"")+". Dicoba lagi otomatis.";
+  if(pend)return`${pend} perubahan menunggu dikirim`;
+  return S.sync.last?`Tersinkron ${new Date(S.sync.last).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}`:"Tersambung";}
+$("#syncBtn").addEventListener("click",()=>{S.view="stats";render();setTimeout(()=>$("#shareCard").scrollIntoView({block:"center"}),30);Sync.kick()});
+
+/* kartu buku bersama */
+function renderShare(){const el=$("#shareCard");
+  if(!S.book){el.innerHTML=`<h3>Pakai berdua</h3><p>Hubungkan buku kas ini dengan pasangan supaya transaksi kalian terlihat di kedua ponsel dan tersinkron otomatis.</p><div class="row"><button class="btn" type="button" data-act="connect">${ic("users")}Hubungkan</button></div>`;return}
+  el.innerHTML=`<h3>${esc(S.book.name)}</h3><div class="mem">${S.members.map(m=>`<span>${ic("user")}${esc(m.display_name)}${m.user_id===S.me?" (Anda)":""}</span>`).join("")}</div>
+  <div class="code"><span><small>Kode undangan</small><b>${esc(S.book.invite_code||"")}</b></span><span style="display:flex;gap:4px"><button class="icb" type="button" data-act="copy" aria-label="Salin kode">${ic("copy")}</button><button class="icb" type="button" data-act="invite" aria-label="Bagikan undangan">${ic("share-2")}</button></span></div>
+  <p class="st">${esc(syncText())}</p>
+  <div class="row">${S.sync.state==="auth"?`<button class="btn" type="button" data-act="relogin">${ic("mail")}Masuk lagi</button>`:`<button class="btn ol" type="button" data-act="sync">${ic("refresh-cw")}Sinkronkan</button>`}<button class="btn dg" type="button" data-act="leave">${ic("log-out")}Keluar</button></div>`}
+const inviteText=()=>`Gabung ke Buku Kas kita. Buka ${location.href.split("#")[0]} lalu Analitik → Buku bersama → Hubungkan → Gabung dengan kode, dan masukkan kode: ${S.book.invite_code}`;
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg,null)}catch(e){toast("Tidak bisa menyalin. Kode: "+S.book.invite_code,null,true)}}
+$("#shareCard").addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+  if(a==="connect"||a==="relogin")startConnect();
+  else if(a==="sync")Sync.run();
+  else if(a==="copy")copyText(S.book.invite_code,"Kode undangan disalin");
+  else if(a==="invite"){if(navigator.share){try{await navigator.share({title:"Buku Kas",text:inviteText()})}catch(err){}}else copyText(inviteText(),"Undangan disalin")}
+  else if(a==="leave"){const pend=Object.keys(S.queue).length;
+    ask("Keluar dari buku bersama?",(pend?`${pend} perubahan belum terkirim dan akan hilang. `:"")+"Transaksi tetap tersimpan di buku bersama dan muncul lagi saat Anda masuk kembali. Ponsel ini akan kosong.","Keluar",signOut)}});
+async function signOut(){Sync.stop();try{const c=await client();await c.auth.signOut()}catch(e){}
+  S.book=null;S.members=[];S.queue={};S.cursor=null;S.me=null;S.who="";S.months={};S.custom={exp:[],inc:[]};S.customSynced="";await writeSync();render();toast("Keluar dari buku bersama",null)}
+
+/* alur menghubungkan */
+let A={step:"login",tab:"in",email:"",pw:"",mode:""};
+function openAcct(){const sh=$("#acct");sh.hidden=false;$("#app").inert=true;document.querySelector(".nav").inert=true;requestAnimationFrame(()=>requestAnimationFrame(()=>$("#acctRoot").classList.add("open")))}
+function closeAcct(){$("#acctRoot").classList.remove("open");$("#app").inert=false;document.querySelector(".nav").inert=false;setTimeout(()=>{if(!$("#acctRoot").classList.contains("open"))$("#acct").hidden=true},280)}
+$("#acctClose").addEventListener("click",closeAcct);$("#acctScrim").addEventListener("click",closeAcct);
+const errMsg=e=>{const m=String(e&&e.message||e||"");if(/rate limit|too many|security purposes/i.test(m))return"Terlalu sering meminta kode. Tunggu beberapa menit lalu coba lagi.";
+  if(/invalid login credentials/i.test(m))return"Email atau kata sandi salah.";
+  if(/email not confirmed/i.test(m))return"Email belum dikonfirmasi. Buka email dari Supabase, klik tautannya, lalu coba masuk lagi.";
+  if(/password should be|weak password|at least/i.test(m))return"Kata sandi terlalu lemah. Pakai minimal 8 karakter.";
+  if(/already registered|already been registered/i.test(m))return"Email ini sudah terdaftar. Pilih Masuk.";
+  if(/Failed to fetch|NetworkError|network/i.test(m))return"Tidak ada koneksi internet.";return m||"Terjadi kesalahan."};
+function busy(btn,on,label){if(!btn)return;btn.disabled=on;if(label)btn.textContent=label}
+function stepHTML(){
+  if(A.step==="login"){const up=A.tab==="up";return`<div class="seg" style="margin-bottom:14px"><button type="button" data-tab="in" aria-pressed="${!up}">Masuk</button><button type="button" data-tab="up" aria-pressed="${up}">Daftar</button></div>
+    <p>${up?"Belum punya akun? Daftar dengan email Anda sendiri. Pasangan mendaftar dengan emailnya masing-masing.":"Masuk dengan email dan kata sandi akun Buku Kas Anda."}</p>
+    <label class="fld"><span>Email</span><input id="aEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" placeholder="nama@email.com" value="${esc(A.email)}"></label>
+    <label class="fld"><span>Kata sandi${up?" (minimal 8 karakter)":""}</span><input id="aPw" type="password" autocomplete="${up?"new-password":"current-password"}" minlength="8"></label>
+    <p class="err" id="aErr"></p><button class="btn" type="button" id="${up?"aUp":"aIn"}">${up?"Daftar":"Masuk"}</button>${up?"":`<button class="alt" type="button" id="aForgot">Lupa kata sandi?</button>`}`}
+  if(A.step==="confirm")return`<p>Kami mengirim email konfirmasi ke <b>${esc(A.email)}</b>. Buka email itu (cek juga folder Spam), klik tautannya sekali, lalu kembali ke aplikasi ini.</p><p class="err" id="aErr"></p><button class="btn" type="button" id="aConfirmed">Sudah saya konfirmasi, masuk</button><button class="alt" type="button" id="aBack">Kembali</button>`;
+  if(A.step==="reset")return`<p>Buat kata sandi baru untuk <b>${esc(A.email)}</b>.</p><label class="fld"><span>Kata sandi baru (minimal 8 karakter)</span><input id="aNewPw" type="password" autocomplete="new-password" minlength="8"></label><p class="err" id="aErr"></p><button class="btn" type="button" id="aSetPw">Simpan kata sandi</button>`;
+  if(A.step==="msg")return`<p>${A.msg}</p><button class="btn" type="button" id="aDone">Oke</button>`;
+  if(A.step==="choose")return`<p>Anda sudah masuk. Buat buku baru atau gabung ke buku pasangan.</p><div class="choice"><button type="button" data-c="new"><span class="ci" style="display:grid;background:var(--trfbg);color:var(--accent)">${ic("book-open")}</span><span><b>Buat buku baru</b><small>Untuk orang pertama. Anda akan mendapat kode undangan.</small></span></button><button type="button" data-c="join"><span class="ci" style="display:grid;background:var(--incbg);color:var(--inc)">${ic("users")}</span><span><b>Gabung dengan kode</b><small>Pasangan sudah membuat buku dan memberi kodenya.</small></span></button></div>`;
+  if(A.step==="new")return`<label class="fld"><span>Nama buku</span><input id="aBook" maxlength="60" value="Buku Kas Keluarga"></label><label class="fld"><span>Nama Anda (terlihat oleh pasangan)</span><input id="aName" maxlength="30" placeholder="mis. Josua"></label><p class="err" id="aErr"></p><button class="btn" type="button" id="aCreate">Buat buku</button><button class="alt" type="button" id="aBackC">Kembali</button>`;
+  if(A.step==="join")return`<label class="fld"><span>Kode undangan</span><input id="aInv" class="otp" maxlength="8" autocapitalize="characters" placeholder="ABCD1234"></label><label class="fld"><span>Nama Anda (terlihat oleh pasangan)</span><input id="aName" maxlength="30" placeholder="mis. Intan"></label><p class="err" id="aErr"></p><button class="btn" type="button" id="aJoin">Gabung</button><button class="alt" type="button" id="aBackC">Kembali</button>`;
+  if(A.step==="done")return`<p>Terhubung ke <b>${esc(S.book.name)}</b>.${A.uploaded?` ${nf.format(A.uploaded)} transaksi dari ponsel ini sudah ikut dimasukkan.`:""}</p>${A.mode==="new"?`<div class="code"><span><small>Kode undangan untuk pasangan</small><b>${esc(S.book.invite_code)}</b></span><button class="icb" type="button" id="aShare" aria-label="Bagikan undangan">${ic("share-2")}</button></div><p>Pasangan membuka Buku Kas di ponselnya, lalu Analitik → Buku bersama → Hubungkan → <b>Gabung dengan kode</b>.</p>`:""}<button class="btn" type="button" id="aDone">Selesai</button>`;
+  return"";
+}
+function renderAcct(){$("#acctTitle").textContent=A.step==="done"?"Tersambung":"Buku bersama";$("#acctBody").innerHTML=stepHTML();const f=$("#acctBody input");if(f)setTimeout(()=>f.focus(),60)}
+async function startConnect(){A={step:"login",tab:"in",email:A.email||"",pw:"",mode:""};renderAcct();openAcct();
+  try{const c=await client();const{data:{session}}=await c.auth.getSession();if(session)await afterLogin(session)}catch(e){const el=$("#aErr");if(el)el.textContent=errMsg(e)}}
+async function afterLogin(session){const c=await client(),uid=session.user.id;
+  const{data,error}=await c.from("members").select("book_id,books(id,name,invite_code,custom)").eq("user_id",uid).order("joined_at").limit(1);if(error)throw error;
+  if(data&&data.length&&data[0].books){const bk=data[0].books;
+    if(S.book&&S.book.id===bk.id&&S.me===uid){closeAcct();await Sync.run();toast("Sinkronisasi dilanjutkan",null);return}
+    A.mode="existing";await connectBook(bk,uid);A.step="done";renderAcct();return}
+  A.step="choose";renderAcct()}
+async function connectBook(bk,uid){
+  if(S.book&&(S.book.id!==bk.id||S.me!==uid)){S.months={};S.queue={}}
+  S.book={id:bk.id,name:bk.name,invite_code:bk.invite_code,custom:bk.custom};S.me=uid;S.cursor=null;
+  let n=0;for(const k in S.months){S.months[k]=S.months[k].map(x=>{const y=x.by?x:{...x,by:uid};S.queue[y.id]=toRow(y);n++;return y})}
+  const remote=sanitize({custom:bk.custom}).custom;for(const t of["exp","inc"])for(const c of remote[t])if(!S.custom[t].includes(c))S.custom[t].push(c);S.customSynced="";
+  A.uploaded=n;await writeSync();Sync.listen();await Sync.run();render()}
+$("#acctBody").addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;const err=$("#aErr");if(err)err.textContent="";
+  try{
+    if(t.dataset.tab){A.email=$("#aEmail").value.trim();A.tab=t.dataset.tab;renderAcct()}
+    else if(t.id==="aIn"||t.id==="aUp"){const em=$("#aEmail").value.trim().toLowerCase(),pw=$("#aPw").value;
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){err.textContent="Email belum benar.";return}
+      if(pw.length<(t.id==="aUp"?8:1)){err.textContent=t.id==="aUp"?"Kata sandi minimal 8 karakter.":"Isi kata sandi.";return}
+      A.email=em;const c=await client();
+      if(t.id==="aIn"){busy(t,true,"Masuk…");const{data,error}=await c.auth.signInWithPassword({email:em,password:pw});if(error){busy(t,false,"Masuk");throw error}await afterLogin(data.session)}
+      else{busy(t,true,"Mendaftar…");const{data,error}=await c.auth.signUp({email:em,password:pw,options:{emailRedirectTo:APP_URL}});if(error){busy(t,false,"Daftar");throw error}
+        if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length){busy(t,false,"Daftar");A.tab="in";renderAcct();$("#aErr").textContent="Email ini sudah terdaftar. Silakan masuk.";return}
+        if(data.session){await afterLogin(data.session);return}
+        A.pw=pw;A.step="confirm";renderAcct()}}
+    else if(t.id==="aConfirmed"){busy(t,true,"Masuk…");const c=await client();const{data,error}=await c.auth.signInWithPassword({email:A.email,password:A.pw});if(error){busy(t,false,"Sudah saya konfirmasi, masuk");throw error}A.pw="";await afterLogin(data.session)}
+    else if(t.id==="aForgot"){const em=$("#aEmail").value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){err.textContent="Isi email Anda dulu, lalu ketuk Lupa kata sandi.";return}
+      busy(t,true,"Mengirim…");const c=await client();const{error}=await c.auth.resetPasswordForEmail(em,{redirectTo:APP_URL});busy(t,false,"Lupa kata sandi?");if(error)throw error;
+      A.msg=`Tautan untuk membuat kata sandi baru sudah dikirim ke <b>${esc(em)}</b>. Buka tautannya, buat kata sandi baru di halaman yang terbuka, lalu masuk lagi di aplikasi ini.`;A.step="msg";renderAcct()}
+    else if(t.id==="aSetPw"){const pw=$("#aNewPw").value;if(pw.length<8){err.textContent="Kata sandi minimal 8 karakter.";return}
+      busy(t,true,"Menyimpan…");const c=await client();const{error}=await c.auth.updateUser({password:pw});if(error){busy(t,false,"Simpan kata sandi");throw error}
+      A.msg="Kata sandi baru tersimpan. Kalau Buku Kas terpasang di layar utama, buka dari sana lalu masuk dengan kata sandi baru.";A.step="msg";renderAcct()}
+    else if(t.id==="aBack"){A.step="login";renderAcct()}
+    else if(t.dataset.c){A.step=t.dataset.c;A.mode=t.dataset.c;renderAcct()}
+    else if(t.id==="aBackC"){A.step="choose";renderAcct()}
+    else if(t.id==="aCreate"){const nm=$("#aName").value.trim();if(!nm){err.textContent="Isi nama Anda.";return}
+      busy(t,true,"Membuat…");const c=await client();const{data,error}=await c.rpc("create_book",{p_name:$("#aBook").value.trim(),p_display:nm});
+      if(error){busy(t,false,"Buat buku");throw error}const{data:{session}}=await c.auth.getSession();await connectBook(Array.isArray(data)?data[0]:data,session.user.id);A.step="done";renderAcct()}
+    else if(t.id==="aJoin"){const code=$("#aInv").value.trim().toUpperCase(),nm=$("#aName").value.trim();if(code.length<6){err.textContent="Kode undangan belum lengkap.";return}if(!nm){err.textContent="Isi nama Anda.";return}
+      busy(t,true,"Bergabung…");const c=await client();const{data:bid,error}=await c.rpc("join_book",{p_code:code,p_display:nm});
+      if(error){busy(t,false,"Gabung");throw error}
+      const{data:bk,error:e2}=await c.from("books").select("id,name,invite_code,custom").eq("id",bid).single();if(e2)throw e2;
+      const{data:{session}}=await c.auth.getSession();await connectBook(bk,session.user.id);A.step="done";renderAcct()}
+    else if(t.id==="aShare"){if(navigator.share){try{await navigator.share({title:"Buku Kas",text:inviteText()})}catch(x){}}else copyText(inviteText(),"Undangan disalin")}
+    else if(t.id==="aDone"){closeAcct();render()}
+  }catch(x){const el=$("#aErr");if(el)el.textContent=errMsg(x);else toast(errMsg(x),null,true)}});
+$("#acctBody").addEventListener("keydown",e=>{if(e.key!=="Enter"||e.target.tagName!=="INPUT")return;e.preventDefault();const b=$("#acctBody .btn");if(b&&!b.disabled)b.click()});
+addEventListener("online",()=>Sync.kick());addEventListener("offline",()=>{if(S.book)setSync("offline")});
+setInterval(()=>{if(S.book&&!document.hidden)Sync.run()},60000);
 
 /* ---------- boot ---------- */
 render();
@@ -526,11 +759,19 @@ if(ios&&!standalone&&!seen){banner(`<b>Pasang sebagai aplikasi</b><br>Ketuk <b>B
 let deferred=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;banner(`<b>Pasang Buku Kas</b><br>Buka seperti aplikasi biasa, langsung dari layar utama.<div class="nb"><button type="button" class="pr" id="inst">Pasang</button><button type="button" id="instX">Nanti</button></div>`);
   $("#inst").addEventListener("click",async()=>{hideBanner();deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null});$("#instX").addEventListener("click",hideBanner)});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){render();if(S.book)Sync.kick()}});
 (async()=>{
   try{idb=await openDB()}catch(e){idb=null}
   try{await load();lastBk=Number(await kvGet("lastBackup"))||0}catch(e){toast("Data lama tidak bisa dibaca dari perangkat ini",null,true)}
   render();
+  if(S.book){client().then(()=>{Sync.listen();Sync.run()}).catch(()=>setSync("offline"))}
+  if(/access_token=|error_description=/.test(location.hash)){const hp=new URLSearchParams(location.hash.slice(1));history.replaceState(null,"",location.pathname+location.search);
+    if(hp.get("error_description")){A={step:"msg",msg:"Tautan dari email tidak berlaku lagi atau sudah dipakai. Silakan coba masuk, atau minta tautan baru."};renderAcct();openAcct()}
+    else if(hp.get("type")==="recovery"){try{const c=await client();const{data,error}=await c.auth.setSession({access_token:hp.get("access_token"),refresh_token:hp.get("refresh_token")});if(error)throw error;A={step:"reset",email:data.user&&data.user.email||""};renderAcct();openAcct()}catch(e){toast(errMsg(e),null,true)}}
+    else{A={step:"msg",msg:"Email Anda sudah terkonfirmasi. Kembali ke aplikasi Buku Kas (dari layar utama bila sudah dipasang), lalu masuk dengan email dan kata sandi Anda."};renderAcct();openAcct()}}
+  let sh=false;try{sh=localStorage.getItem("bukukas:synchint")==="1"}catch(e){}
+  if(!S.book&&!sh){const h=$("#syncHint");h.innerHTML=`<b>Dipakai berdua?</b><br>Hubungkan buku bersama supaya transaksi Anda dan pasangan saling terlihat.<div class="nb"><button type="button" class="pr" id="shGo">Hubungkan</button><button type="button" id="shNo">Nanti</button></div>`;h.style.display="block";
+    $("#shGo").addEventListener("click",()=>{h.style.display="none";startConnect()});$("#shNo").addEventListener("click",()=>{h.style.display="none";try{localStorage.setItem("bukukas:synchint","1")}catch(e){}})}
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   if("serviceWorker"in navigator&&location.protocol!=="file:"){
     try{const reg=await navigator.serviceWorker.register("sw.js");
